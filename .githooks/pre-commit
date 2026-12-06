@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Lint, type-check and tests must pass before each commit.
+# Turn on once with:  git config core.hooksPath .githooks
+npm run check
