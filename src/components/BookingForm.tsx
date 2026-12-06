@@ -138,8 +138,8 @@ export function BookingForm({ signedIn, mode, driverName, addons, saved, stripeK
   const ready = !!(d.pickup && d.dropoff && quote && guest.name.trim().length >= 2 && (!wantsStop || d.extraStop));
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
-      <div className="relative order-1 lg:order-none">
-        <MapView markers={markers} route={quote?.geometry} className="h-[38vh] min-h-64 w-full rounded-2xl border border-line lg:sticky lg:top-4 lg:h-[calc(100vh-9rem)]" />
+      <div className="relative">
+        <MapView markers={markers} route={quote?.geometry} className="h-[30vh] min-h-52 w-full rounded-2xl border border-line lg:sticky lg:top-4 lg:h-[calc(100vh-9rem)]" />
         <div className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm font-semibold shadow" data-testid="driver-status" data-status={st.status}>
           <span className={`h-2.5 w-2.5 rounded-full ${STATUS_DOT[st.status]}`} />
           {st.mode === "single" ? `${driverName}: ` : ""}{STATUS_TEXT[st.status]}
