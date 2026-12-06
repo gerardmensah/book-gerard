@@ -1,0 +1,44 @@
+import type { Metadata, Viewport } from "next";
+import "./globals.css";
+import { themeCssVars } from "@/theme";
+import { getBranding } from "@/lib/services/core";
+import { env } from "@/lib/env";
+import { CookieConsent } from "@/components/CookieConsent";
+import { ServiceWorker } from "@/components/ServiceWorker";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const b = await getBranding();
+  const name = b?.brand_name ?? "Book Gerard";
+  return {
+    title: { default: `${name} – ${b?.brand_tagline ?? "by Mensah Labs"}`, template: `%s · ${name}` },
+    description: `Pre-booked private hire in London. ${name} ${b?.brand_tagline ?? ""}`.trim(),
+    manifest: "/manifest.webmanifest",
+    appleWebApp: { capable: true, title: name, statusBarStyle: "black-translucent" },
+    icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+  };
+}
+
+export const viewport: Viewport = { themeColor: "#0b1a33", width: "device-width", initialScale: 1, viewportFit: "cover" };
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const b = await getBranding();
+  return (
+    <html lang="en-GB">
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: themeCssVars(b?.accent_color) }} />
+      </head>
+      <body className="min-h-full font-sans">
+        {!env.liveBookings && (
+          <div role="status" data-testid="demo-banner" className="bg-accent px-3 py-1.5 text-center text-sm font-semibold text-accent-ink">
+            Demo – not taking bookings yet. Nothing here is a real ride and no card is charged.
+          </div>
+        )}
+        {children}
+        <CookieConsent />
+        <ServiceWorker />
+      </body>
+    </html>
+  );
+}

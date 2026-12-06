@@ -1,0 +1,31 @@
+"use client";
+import Link from "next/link";
+import { useSyncExternalStore } from "react";
+
+const KEY = "bg_cookie_ok";
+const listeners = new Set<() => void>();
+const subscribe = (fn: () => void) => {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+};
+
+/** We only use cookies that are needed to sign in and pay. This notice records that the visitor has seen that. */
+export function CookieConsent() {
+  const seen = useSyncExternalStore(subscribe, () => localStorage.getItem(KEY) === "1", () => true);
+  if (seen) return null;
+  const ok = () => {
+    localStorage.setItem(KEY, "1");
+    listeners.forEach((l) => l());
+  };
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-white p-3 shadow-lg" role="dialog" aria-label="Cookies">
+      <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-3 text-sm">
+        <p className="flex-1 text-ink">
+          We use essential cookies only: to keep you signed in and to take payment. No ads, no tracking.{" "}
+          <Link href="/legal/privacy" className="underline">Privacy policy</Link>
+        </p>
+        <button onClick={ok} className="btn-navy btn-sm">OK</button>
+      </div>
+    </div>
+  );
+}

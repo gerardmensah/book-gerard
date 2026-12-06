@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+/* Colours come from src/theme.ts (injected as CSS variables in the root layout). */
+@theme inline {
+  --color-navy: var(--navy);
+  --color-navy-deep: var(--navy-deep);
+  --color-navy-soft: var(--navy-soft);
+  --color-mist: var(--mist);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html, body { height: 100%; }
+body { background: var(--mist); color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-base font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer; }
+@utility btn-primary { @apply btn bg-accent text-accent-ink hover:brightness-105 active:brightness-95; }
+@utility btn-navy { @apply btn bg-navy text-white hover:bg-navy-soft; }
+@utility btn-ghost { @apply btn border border-line bg-white text-ink hover:bg-mist; }
+@utility btn-danger { @apply btn bg-danger text-white hover:brightness-110; }
+@utility btn-sm { @apply px-3 py-1.5 text-sm rounded-lg; }
+@utility card { @apply rounded-2xl border border-line bg-white p-4 shadow-sm; }
+@utility input { @apply w-full rounded-xl border border-line bg-white px-3 py-3 text-base text-ink outline-none focus:border-navy focus:ring-2 focus:ring-navy/15; }
+@utility label { @apply mb-1 block text-sm font-medium text-muted; }
+@utility pill { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold; }
+@utility th { @apply px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted; }
+@utility td { @apply px-3 py-2 align-top text-sm; }
+@utility h1 { @apply text-2xl font-bold tracking-tight text-navy; }
+@utility h2 { @apply text-lg font-semibold text-navy; }
+
+.map-fallback { background:
+  linear-gradient(0deg, rgba(11,26,51,.05) 1px, transparent 1px) 0 0 / 32px 32px,
+  linear-gradient(90deg, rgba(11,26,51,.05) 1px, transparent 1px) 0 0 / 32px 32px,
+  #e9edf4; }
+@keyframes pulse-ring { 0% { transform: scale(.6); opacity: .7 } 100% { transform: scale(2.2); opacity: 0 } }
+.pulse-ring { animation: pulse-ring 1.8s ease-out infinite; transform-origin: center; transform-box: fill-box; }
