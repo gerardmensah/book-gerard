@@ -15,6 +15,7 @@
     // Prototype only: one-tap demo sign-in. Set to "false" before real customers use the site.
     "DEMO_AUTH_ENABLED": "true",
     "NEXT_PUBLIC_APP_URL": "https://book-gerard.mensahlabs.workers.dev",
+    // NEXT_PUBLIC_MAPBOX_TOKEN is stored as a Cloudflare secret and must also be in .env at build time.
     "NEXT_PUBLIC_SUPABASE_URL": "https://yqbfjwciunrzboywibmf.supabase.co",
     // The anon key is public by design (it is sent to every browser).
     "NEXT_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlxYmZqd2NpdW5yemJveXdpYm1mIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3NjUxNDMsImV4cCI6MjExMjM0MTE0M30.KnASdHL3cXJBfEURoLLhIw0UDLYfdiH4i7G71K5KlQk"
