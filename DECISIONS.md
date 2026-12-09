@@ -81,3 +81,9 @@ What was tested: the database, RLS, fare engine, dispatch, the full booking flow
 ## Git history
 
 - The plan asked for one commit per phase. Phases 1–4 are one commit, phases 5–8 another. The code was checked (lint, types, tests) before each.
+
+## Static files from KV (fallback deploy)
+
+- `npm run cf:deploy:kv` deploys with static files in a Cloudflare KV store (`wrangler.kv.jsonc`).
+- Why: the normal Workers Assets upload could not be used from the cloud session that did the first deploy.
+- `npm run cf:deploy` (Workers Assets) still works from a normal computer and is the better choice there.

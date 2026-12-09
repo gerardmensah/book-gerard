@@ -1,0 +1,16 @@
+{
+  // Fallback deploy: same app, static files served from a KV store instead of Workers Assets.
+  // Use with:  npm run cf:deploy:kv
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "book-gerard",
+  "main": "cloudflare-worker.ts",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "observability": { "enabled": true },
+  "triggers": { "crons": ["* * * * *"] },
+  "kv_namespaces": [{ "binding": "STATIC", "id": "5a3091155f524e9bba3005f820cc3be6" }],
+  "keep_vars": true,
+  "vars": {
+    "LIVE_BOOKINGS_ENABLED": "false"
+  }
+}

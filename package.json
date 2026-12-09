@@ -16,7 +16,8 @@
     "db:seed": "tsx scripts/seed.ts",
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf:deploy:kv": "opennextjs-cloudflare build && node scripts/cf-kv-assets.mjs && wrangler kv bulk put .open-next/kv-assets.json --namespace-id 5a3091155f524e9bba3005f820cc3be6 --remote && wrangler deploy -c wrangler.kv.jsonc"
   },
   "dependencies": {
     "@stripe/react-stripe-js": "^8.0.0",
