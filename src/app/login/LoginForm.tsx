@@ -29,9 +29,10 @@ export function LoginForm({ supabaseUrl, supabaseAnonKey, next }: { supabaseUrl:
 
   return (
     <div>
-      <div className="mb-4 grid grid-cols-2 gap-2">
-        <button className={mode === "email" ? "btn-navy btn-sm" : "btn-ghost btn-sm"} onClick={() => { setMode("email"); setStage("start"); }}>Email link</button>
-        <button className={mode === "phone" ? "btn-navy btn-sm" : "btn-ghost btn-sm"} onClick={() => { setMode("phone"); setStage("start"); }}>Text me a code</button>
+      <div className="relative mb-4 grid grid-cols-2 rounded-2xl bg-mist p-1" role="group" aria-label="How to sign in">
+        <span className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-xl bg-white shadow-soft transition-transform duration-300 ease-out ${mode === "phone" ? "translate-x-full" : ""}`} aria-hidden="true" />
+        <button type="button" aria-pressed={mode === "email"} className={`relative z-10 h-10 cursor-pointer rounded-xl text-sm font-semibold ${mode === "email" ? "text-navy" : "text-muted"}`} onClick={() => { setMode("email"); setStage("start"); }}>Email link</button>
+        <button type="button" aria-pressed={mode === "phone"} className={`relative z-10 h-10 cursor-pointer rounded-xl text-sm font-semibold ${mode === "phone" ? "text-navy" : "text-muted"}`} onClick={() => { setMode("phone"); setStage("start"); }}>Text me a code</button>
       </div>
       {mode === "email" && stage === "start" && (
         <form onSubmit={(e) => { e.preventDefault(); run(() => supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: callback() } }), () => setStage("email_sent")); }}>

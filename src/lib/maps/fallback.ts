@@ -1,5 +1,5 @@
 import { haversineM, type LatLng } from "../fare";
-import type { MapsProvider, Place, RouteResult } from "./types";
+import type { MapsProvider, NavRoute, Place, RouteResult } from "./types";
 
 // Used when no Mapbox token is set (local demo and automated tests).
 // Straight-line distance x a road factor, and a small list of London places.
@@ -82,6 +82,16 @@ export const fallbackProvider: MapsProvider = {
       durationS: Math.round(distanceM / AVG_SPEED_MPS),
       geometry: points.map((p) => [p.lng, p.lat]),
       provider: "fallback",
+    };
+  },
+  async navigate(from: LatLng, to: LatLng): Promise<NavRoute> {
+    const r = await this.route([from, to]);
+    return {
+      ...r,
+      steps: [
+        { instruction: "Head towards your destination", type: "depart", modifier: "", distanceM: r.distanceM, durationS: r.durationS, at: [from.lng, from.lat], road: "" },
+        { instruction: "Arrive at your destination", type: "arrive", modifier: "", distanceM: 0, durationS: 0, at: [to.lng, to.lat], road: "" },
+      ],
     };
   },
 };

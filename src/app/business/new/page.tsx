@@ -19,8 +19,7 @@ export default async function BusinessNew() {
   ]);
   if (!base.biz?.active) return <p className="card">Your business account is not active. Please contact the operator.</p>;
   return (
-    <div className="space-y-3">
-      <h1 className="h1">Book a ride for a guest</h1>
+    <div className="-mt-4 lg:mt-0">
       <BookingForm
         signedIn
         mode="business"

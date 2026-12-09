@@ -26,7 +26,7 @@ export default async function Home() {
   return (
     <>
       <Header area="customer" />
-      <main className="mx-auto max-w-6xl px-4 py-4">
+      <main className="mx-auto max-w-6xl px-4 pb-4">
         <BookingForm
           signedIn={!!s}
           mode="customer"

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { GeistSans } from "geist/font/sans";
 import { themeCssVars } from "@/theme";
 import { getBranding } from "@/lib/services/core";
 import { env } from "@/lib/env";
@@ -25,14 +26,14 @@ export const viewport: Viewport = { themeColor: "#0b1a33", width: "device-width"
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const b = await getBranding();
   return (
-    <html lang="en-GB">
+    <html lang="en-GB" className={GeistSans.variable}>
       <head>
         <style dangerouslySetInnerHTML={{ __html: themeCssVars(b?.accent_color) }} />
       </head>
       <body className="min-h-full font-sans">
         {!env.liveBookings && (
-          <div role="status" data-testid="demo-banner" className="bg-accent px-3 py-1.5 text-center text-sm font-semibold text-accent-ink">
-            Demo – not taking bookings yet. Nothing here is a real ride and no card is charged.
+          <div role="status" data-testid="demo-banner" className="bg-accent px-3 py-1 text-center text-[12px] font-semibold leading-snug text-accent-ink">
+            Demo – not taking bookings yet. No real rides, no card is charged.
           </div>
         )}
         {children}

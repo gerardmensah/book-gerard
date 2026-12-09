@@ -1,5 +1,5 @@
 import type { LatLng } from "../fare";
-import type { MapsProvider, Place, RouteResult } from "./types";
+import type { MapsProvider, NavRoute, Place, RouteResult } from "./types";
 
 const LONDON_BBOX = "-0.75,51.2,0.45,51.8"; // Greater London plus Heathrow, Gatwick edge, Stansted side
 const BASE = "https://api.mapbox.com";
@@ -71,6 +71,30 @@ export function mapboxProvider(token: string): MapsProvider {
       const best = data.routes[0];
       if (!best) throw new Error("No route found");
       return { distanceM: Math.round(best.distance), durationS: Math.round(best.duration), geometry: best.geometry.coordinates, provider: "mapbox" };
+    },
+    async navigate(from: LatLng, to: LatLng): Promise<NavRoute> {
+      const u = new URL(`${BASE}/directions/v5/mapbox/driving-traffic/${from.lng},${from.lat};${to.lng},${to.lat}`);
+      u.searchParams.set("geometries", "geojson");
+      u.searchParams.set("overview", "full");
+      u.searchParams.set("steps", "true");
+      u.searchParams.set("language", "en-GB");
+      u.searchParams.set("access_token", token);
+      const r = await fetch(u);
+      if (!r.ok) throw new Error(`Mapbox directions failed: ${r.status}`);
+      type Step = { name?: string; distance: number; duration: number; maneuver: { instruction: string; type: string; modifier?: string; location: [number, number] } };
+      const data = (await r.json()) as { routes: { distance: number; duration: number; geometry: { coordinates: [number, number][] }; legs: { steps: Step[] }[] }[] };
+      const best = data.routes[0];
+      if (!best) throw new Error("No route found");
+      return {
+        distanceM: Math.round(best.distance),
+        durationS: Math.round(best.duration),
+        geometry: best.geometry.coordinates,
+        provider: "mapbox",
+        steps: best.legs.flatMap((l) => l.steps).map((st) => ({
+          instruction: st.maneuver.instruction, type: st.maneuver.type, modifier: st.maneuver.modifier ?? "",
+          distanceM: Math.round(st.distance), durationS: Math.round(st.duration), at: st.maneuver.location, road: st.name ?? "",
+        })),
+      };
     },
   };
 }

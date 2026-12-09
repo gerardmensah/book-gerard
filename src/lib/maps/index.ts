@@ -3,7 +3,7 @@ import { fallbackProvider } from "./fallback";
 import { mapboxProvider } from "./mapbox";
 import type { MapsProvider } from "./types";
 
-export type { MapsProvider, Place, RouteResult } from "./types";
+export type { MapsProvider, NavRoute, NavStep, Place, RouteResult } from "./types";
 
 export function maps(): MapsProvider {
   const token = process.env.MAPBOX_SERVER_TOKEN || env.mapboxToken;
