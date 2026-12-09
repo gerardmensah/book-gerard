@@ -145,7 +145,7 @@ export function BookingForm({ signedIn, mode, driverName, addons, saved, stripeK
   return (
     <div className="lg:grid lg:grid-cols-[440px_minmax(0,1fr)] lg:gap-5 lg:pt-5">
       {/* Map: full width on phones, a tall panel on the right on desktop */}
-      <div className="relative -mx-4 lg:order-2 lg:mx-0">
+      <div className="map-lift relative -mx-4 lg:order-2 lg:mx-0">
         <MapView markers={markers} route={quote?.geometry} padBottom={24} className="h-[38vh] min-h-64 w-full lg:sticky lg:top-[4.75rem] lg:h-[calc(100vh-6.5rem)] lg:rounded-3xl lg:border lg:border-line/70 lg:shadow-soft" />
         <div className="glass absolute left-4 top-4 flex items-center gap-2 rounded-full py-1.5 pl-2.5 pr-3.5 text-[13px] font-semibold text-navy shadow-soft" data-testid="driver-status" data-status={st.status}>
           <span className="relative grid h-2.5 w-2.5 place-items-center">
@@ -168,7 +168,7 @@ export function BookingForm({ signedIn, mode, driverName, addons, saved, stripeK
             </div>
             <div className="divide-y divide-navy/10">
               <PlaceInput bare id="pickup" label="Pickup" placeholder="Pickup: address, station, hotel…" value={d.pickup} onChange={(p) => set({ pickup: p })} allowLocate saved={saved} />
-              <PlaceInput bare id="dropoff" label="Drop-off" placeholder="Where are you going?" value={d.dropoff} onChange={(p) => set({ dropoff: p })} saved={saved} />
+              <PlaceInput bare id="dropoff" label="Drop-off" placeholder="Where are you going?" value={d.dropoff} onChange={(p) => set({ dropoff: p })} saved={d.pickup ? saved : []} />
             </div>
           </div>
 

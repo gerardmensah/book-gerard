@@ -6,7 +6,7 @@ import type { Map as MbMap, Marker as MbMarker, GeoJSONSource } from "mapbox-gl"
 export type MapMarker = { id: string; lat: number; lng: number; kind: "driver" | "pickup" | "dropoff"; label?: string };
 /** `follow` keeps the camera on a moving point (in-app navigation). */
 export type Follow = { lat: number; lng: number; heading?: number | null };
-type Props = { markers: MapMarker[]; route?: [number, number][] | null; className?: string; follow?: Follow | null; padBottom?: number };
+type Props = { markers: MapMarker[]; route?: [number, number][] | null; className?: string; follow?: Follow | null; padBottom?: number; /** "drive" has stronger road contrast for the driver. */ look?: "calm" | "drive" };
 
 const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || "";
 const LONDON = { lat: 51.5074, lng: -0.1278 };
@@ -73,7 +73,7 @@ function markerEl(m: MapMarker): HTMLDivElement {
   return el;
 }
 
-function MapboxMap({ markers, route, className, follow, padBottom = 0 }: Props) {
+function MapboxMap({ markers, route, className, follow, padBottom = 0, look = "calm" }: Props) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<MbMap | null>(null);
   const live = useRef(new Map<string, MbMarker>());
@@ -91,8 +91,8 @@ function MapboxMap({ markers, route, className, follow, padBottom = 0 }: Props) 
       if (dead || !el.current) return;
       lib.current = m.default;
       m.default.accessToken = TOKEN;
-      const mp = new m.default.Map({ container: el.current, style: "mapbox://styles/mapbox/light-v11", center: [LONDON.lng, LONDON.lat], zoom: 11, attributionControl: false });
-      mp.addControl(new m.default.AttributionControl({ compact: true }), "top-right");
+      const mp = new m.default.Map({ container: el.current, style: look === "drive" ? "mapbox://styles/mapbox/streets-v12" : "mapbox://styles/mapbox/light-v11", center: [LONDON.lng, LONDON.lat], zoom: 11, attributionControl: false });
+      mp.addControl(new m.default.AttributionControl({ compact: true }), "bottom-right");
       mp.on("load", () => {
         mp.addSource("route", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [] } } });
         const layout = { "line-cap": "round", "line-join": "round" } as const;
@@ -110,6 +110,8 @@ function MapboxMap({ markers, route, className, follow, padBottom = 0 }: Props) 
       map.current?.remove();
       map.current = null;
     };
+    // The look is fixed for the life of the map.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function draw() {

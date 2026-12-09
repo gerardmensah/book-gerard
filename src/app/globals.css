@@ -64,6 +64,9 @@ body { background: var(--mist); color: var(--ink); -webkit-font-smoothing: antia
   linear-gradient(90deg, rgb(11 26 51 / 0.045) 1px, transparent 1px) 0 0 / 36px 36px,
   #e6ebf3; }
 
+/* Keep the map credit clear of the sheet that overlaps the map on phones. */
+@media (max-width: 1023px) { .map-lift .mapboxgl-ctrl-bottom-left, .map-lift .mapboxgl-ctrl-bottom-right { bottom: 30px; } }
+
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @keyframes radar { 0% { transform: scale(0.5); opacity: 0.55; } 100% { transform: scale(2.4); opacity: 0; } }

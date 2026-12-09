@@ -83,7 +83,7 @@ export function BookingLive({ id, initial, canCancelRoles, backHref }: { id: str
 
   return (
     <div className="lg:grid lg:grid-cols-[440px_minmax(0,1fr)] lg:gap-5 lg:pt-5">
-      <div className="relative -mx-4 lg:order-2 lg:mx-0">
+      <div className="map-lift relative -mx-4 lg:order-2 lg:mx-0">
         <MapView markers={markers} padBottom={24} className="h-[38vh] min-h-64 w-full lg:sticky lg:top-[4.75rem] lg:h-[calc(100vh-6.5rem)] lg:rounded-3xl lg:border lg:border-line/70 lg:shadow-soft" />
       </div>
       <div className="relative z-10 -mt-7 space-y-3 lg:order-1 lg:mt-0">

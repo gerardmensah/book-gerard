@@ -361,7 +361,8 @@ export function DriverApp({ initial }: { initial: State }) {
               markers={markers}
               route={nav.route?.geometry ?? null}
               follow={driving && !overview && gps ? gps : null}
-              padBottom={driving ? 120 : 0}
+              padBottom={driving ? 140 : 0}
+              look="drive"
               className={`w-full ${driving ? "h-[52vh] min-h-80" : "h-64"}`}
             />
             {guiding && nav.next && (
@@ -375,7 +376,7 @@ export function DriverApp({ initial }: { initial: State }) {
                 </span>
               </div>
             )}
-            <div className="absolute inset-x-3 bottom-3 flex items-end gap-2">
+            <div className="absolute inset-x-3 bottom-9 flex items-end gap-2">
               {nav.remainingS !== null && nav.remainingM !== null && guiding && (
                 <div className="glass rounded-2xl px-3.5 py-2 shadow-soft" data-testid="nav-eta">
                   <span className="num block text-lg font-bold leading-tight text-navy">{mins(nav.remainingS)}</span>
