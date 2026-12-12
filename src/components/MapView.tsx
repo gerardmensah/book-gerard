@@ -65,7 +65,7 @@ function FallbackMap({ markers, route, className }: Props) {
 function markerEl(m: MapMarker): HTMLDivElement {
   const el = document.createElement("div");
   el.title = m.label ?? TITLE[m.kind];
-  const base = "border:3px solid #fff;box-shadow:0 4px 14px rgba(11,26,51,.35);display:grid;place-items:center;";
+  const base = "border:3px solid #fff;box-shadow:0 4px 14px rgba(20,19,18,.35);display:grid;place-items:center;";
   if (m.kind === "driver") {
     el.style.cssText = `${base}width:36px;height:36px;border-radius:50%;background:var(--navy);outline:6px solid color-mix(in srgb, var(--accent) 35%, transparent);`;
     el.innerHTML = CAR;
@@ -98,7 +98,7 @@ function MapboxMap({ markers, route, className, follow, padBottom = 0, look = "c
         mp.addSource("route", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [] } } });
         const layout = { "line-cap": "round", "line-join": "round" } as const;
         mp.addLayer({ id: "route-case", type: "line", source: "route", layout, paint: { "line-color": "#ffffff", "line-width": 10, "line-opacity": 0.95 } });
-        mp.addLayer({ id: "route", type: "line", source: "route", layout, paint: { "line-color": "#0b1a33", "line-width": 5.5 } });
+        mp.addLayer({ id: "route", type: "line", source: "route", layout, paint: { "line-color": "#141312", "line-width": 5.5 } });
         map.current = mp;
         draw();
       });

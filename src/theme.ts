@@ -1,18 +1,18 @@
 // The single theme file. Re-brand a white-label deployment by changing these
 // (the accent can also be changed live from Admin > Settings).
 export const theme = {
-  navy: "#0b1a33",
-  navyDeep: "#071226",
-  navySoft: "#16294d",
+  navy: "#141312",
+  navyDeep: "#0a0908",
+  navySoft: "#2b2824",
   white: "#ffffff",
-  mist: "#f3f5f9",
-  line: "#dfe4ee",
-  ink: "#101828",
-  muted: "#5b667a",
-  accent: "#e0a526",
-  accentInk: "#0b1a33",
-  danger: "#c0362c",
-  success: "#1f8a4c",
+  mist: "#f6f1e7",
+  line: "#e6dfd0",
+  ink: "#141312",
+  muted: "#6f695e",
+  accent: "#b9975b",
+  accentInk: "#141312",
+  danger: "#a8362b",
+  success: "#1f6f4a",
 } as const;
 
 export function themeCssVars(accentOverride?: string): string {
