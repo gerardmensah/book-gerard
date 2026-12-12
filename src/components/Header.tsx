@@ -16,13 +16,13 @@ export async function Header({ area }: { area?: "customer" | "driver" | "busines
       if (s.driverId) tabs.push({ href: "/driver", label: "Drive", icon: "nav" }, { href: "/driver/earnings", label: "Earnings", icon: "chart" });
     }
   }
-  const name = b?.brand_name ?? "Neighbour Drivers";
+  const name = b?.brand_name ?? "Vicino";
   return (
     <>
       <header className="sticky top-0 z-30 bg-navy text-white">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
           <Link href="/" className="flex items-center gap-2.5">
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-accent text-base font-extrabold text-accent-ink" aria-hidden="true">{name.trim().charAt(0).toUpperCase()}</span>
+            <svg viewBox="0 0 100 100" className="h-8 w-8" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#fff" /><path d="M28 36 50 77 72 36" fill="none" stroke="var(--navy)" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" /><circle cx="50" cy="33" r="8.5" fill="var(--accent)" /></svg>
             <span className="leading-none">
               <span className="block text-[15px] font-bold tracking-tight">{name}</span>
               <span className="mt-0.5 block text-[10px] uppercase tracking-[0.18em] text-white/55">{b?.community_name ?? "Royal Wharf"}</span>

@@ -6,9 +6,9 @@ export const dynamic = "force-dynamic";
 
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const b = await getBranding();
-  const name = b?.brand_name ?? "Neighbour Drivers";
+  const name = b?.brand_name ?? "Vicino";
   return {
-    name: `${name} – ${b?.brand_tagline ?? "Driven by your neighbours"}`,
+    name: `${name} – ${b?.brand_tagline ?? "Close to home"}`,
     short_name: name,
     description: "Pre-booked private hire with licensed drivers who live in your development.",
     start_url: "/",

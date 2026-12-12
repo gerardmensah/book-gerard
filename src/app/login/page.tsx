@@ -26,8 +26,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <main className="mx-auto max-w-md px-4 py-6">
         <div className="panel animate-rise rounded-[1.75rem] p-6">
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/60">Pre-booked private hire · London</p>
-          <h1 className="mt-2 text-[2rem] font-bold leading-[1.1] tracking-tight">Driven by<br />your neighbours.</h1>
-          <p className="mt-2 text-sm text-white/70">Licensed private hire drivers who live in your development. Book ahead, track your driver, see your receipts.</p>
+          <h1 className="mt-2 text-[2rem] font-bold leading-[1.1] tracking-tight">Close to home.</h1>
+          <p className="mt-2 text-sm text-white/70">Licensed private hire drivers who live in your development. Driven by your neighbours.</p>
         </div>
         {error && <p className="mt-3 rounded-2xl bg-danger/10 p-3 text-sm text-danger">That sign-in link did not work. Please try again.</p>}
         {supabaseReady && (

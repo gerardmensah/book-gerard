@@ -11,9 +11,9 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const b = await getBranding();
-  const name = b?.brand_name ?? "Neighbour Drivers";
+  const name = b?.brand_name ?? "Vicino";
   return {
-    title: { default: `${name} – ${b?.brand_tagline ?? "Driven by your neighbours"}`, template: `%s · ${name}` },
+    title: { default: `${name} – ${b?.brand_tagline ?? "Close to home"}`, template: `%s · ${name}` },
     description: `${name} · ${b?.community_name ?? "Royal Wharf"}. Pre-booked private hire with licensed drivers who live in your development.`,
     manifest: "/manifest.webmanifest",
     appleWebApp: { capable: true, title: name, statusBarStyle: "black-translucent" },
