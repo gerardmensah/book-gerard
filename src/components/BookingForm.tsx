@@ -56,6 +56,7 @@ export function BookingForm({ signedIn, mode, driverName, community, priceBeat, 
   const [matchBusy, setMatchBusy] = useState(false);
   const [matchError, setMatchError] = useState("");
   const [typed, setTyped] = useState("");
+  const [readNote, setReadNote] = useState("");
   const set = (patch: Partial<Draft>) => setD((cur) => ({ ...cur, ...patch }));
 
   // Keep the draft through sign-in.
@@ -129,7 +130,20 @@ export function BookingForm({ signedIn, mode, driverName, community, priceBeat, 
       c.width = Math.round(bmp.width * scale);
       c.height = Math.round(bmp.height * scale);
       c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
-      await sendMatch({ image: c.toDataURL("image/jpeg", 0.85).split(",")[1], mediaType: "image/jpeg" });
+      if (priceBeat?.reader) return await sendMatch({ image: c.toDataURL("image/jpeg", 0.85).split(",")[1], mediaType: "image/jpeg" });
+      // No reading service set up: read the price on this phone, then let the person confirm it.
+      setMatchBusy(true);
+      setMatchError("");
+      setReadNote("");
+      try {
+        const { readPriceFromImage } = await import("@/lib/ocr");
+        const pence = await readPriceFromImage(c);
+        if (pence === null) return setMatchError("We could not find a price in that picture. Try a clearer screenshot, or type the price in.");
+        setTyped((pence / 100).toFixed(2));
+        setReadNote(`We read ${formatPence(pence)} from your screenshot. Is that right? Change it if not, then tap Check.`);
+      } finally {
+        setMatchBusy(false);
+      }
     } catch {
       setMatchError("We could not open that picture. Try another one, or type the price in.");
     }
@@ -247,19 +261,18 @@ export function BookingForm({ signedIn, mode, driverName, community, priceBeat, 
               </div>
             ) : (
               <div className="mt-3 space-y-2">
-                {priceBeat.reader && (
-                  <label className={`btn-ghost w-full cursor-pointer ${matchBusy ? "pointer-events-none opacity-60" : ""}`}>
+                <label className={`btn-ghost w-full cursor-pointer ${matchBusy ? "pointer-events-none opacity-60" : ""}`}>
                     <Icon name="plus" size={17} /> {matchBusy ? "Reading your screenshot…" : "Send a screenshot"}
                     <input type="file" accept="image/*" className="sr-only" data-testid="price-beat-file" disabled={matchBusy} onChange={(e) => { void sendScreenshot(e.target.files?.[0]); e.target.value = ""; }} />
                   </label>
-                )}
                 <div className="flex gap-2">
                   <label className="sr-only" htmlFor="their-price">Their price in pounds</label>
-                  <input id="their-price" inputMode="decimal" className="input flex-1" placeholder={priceBeat.reader ? "Or type their price, like 23.50" : "Type their price, like 23.50"} value={typed} onChange={(e) => setTyped(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") sendTyped(); }} data-testid="price-beat-input" />
+                  <input id="their-price" inputMode="decimal" className="input flex-1" placeholder="Or type their price, like 23.50" value={typed} onChange={(e) => setTyped(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") sendTyped(); }} data-testid="price-beat-input" />
                   <button type="button" className="btn-ghost shrink-0" disabled={matchBusy || !typed.trim()} onClick={sendTyped} data-testid="price-beat-go">Check</button>
                 </div>
               </div>
             )}
+            {readNote && !match && !matchError && <p className="mt-2 text-sm font-medium text-ink" role="status" data-testid="price-beat-read">{readNote}</p>}
             {matchError && <p className="mt-2 text-sm text-danger" role="alert" data-testid="price-beat-error">{matchError}</p>}
           </div>
         )}

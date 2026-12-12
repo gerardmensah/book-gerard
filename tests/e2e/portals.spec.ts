@@ -11,6 +11,7 @@ async function signIn(browser: Browser, email: string, geo?: { latitude: number;
   await context.addInitScript(() => localStorage.setItem("bg_cookie_ok", "1"));
   const page = await context.newPage();
   await page.goto("/login");
+  await page.locator('[data-testid="demo-all"] summary').click();
   await page.locator(`[data-email="${email}"]`).click();
   await page.waitForURL((u) => !u.pathname.startsWith("/login"));
   return page;

@@ -10,6 +10,7 @@ async function signIn(browser: Browser, email: string, opts: { geo?: { latitude:
   await context.addInitScript(() => localStorage.setItem("bg_cookie_ok", "1"));
   const page = await context.newPage();
   await page.goto("/login");
+  await page.locator('[data-testid="demo-all"] summary').click();
   await page.locator(`[data-email="${email}"]`).click();
   await page.waitForURL((u) => !u.pathname.startsWith("/login"));
   return page;
@@ -143,4 +144,35 @@ test("driver offline -> only book ahead is offered; decline -> customer is point
   await driver.getByTestId("decline-offer").click();
   await expect(customer.getByTestId("booking-status")).toHaveAttribute("data-status", "unfulfilled", { timeout: 15_000 });
   await expect(customer.getByTestId("book-ahead-link")).toBeVisible();
+});
+
+test("splash -> pick who you are -> a screenshot of another app's price is read on the phone", async ({ browser }) => {
+  const context = await browser.newContext();
+  await context.addInitScript(() => localStorage.setItem("bg_cookie_ok", "1"));
+  const page = await context.newPage();
+  await page.goto("/");
+  await page.waitForURL(/\/login/); // nobody sees the app before saying who they are
+  await expect(page.getByTestId("splash")).toBeAttached();
+  await expect(page.getByRole("heading", { name: "Who are you?" })).toBeVisible();
+  await page.getByTestId("role-driver").click();
+  await page.waitForURL(/\/driver/);
+  await context.clearCookies();
+  await page.goto("/login");
+  await page.getByTestId("role-customer").click();
+  await page.waitForURL((u) => u.pathname === "/");
+
+  // A stand-in screenshot: a price list like a ride app shows.
+  const shot = await context.newPage();
+  await shot.setViewportSize({ width: 390, height: 700 });
+  await shot.setContent(`<body style="margin:0;font-family:Arial,sans-serif;background:#fff;color:#000">
+    <div style="padding:18px 20px;font-size:20px;font-weight:700">Choose a ride</div>
+    ${[["Saver", "£27.94", "4 min away"], ["Comfort", "£34.10", "6 min away"], ["Exec", "£52.75", "9 min away"]]
+      .map(([n, p, t]) => `<div style="display:flex;justify-content:space-between;padding:18px 20px;border-top:1px solid #ddd;font-size:22px"><div><b>${n}</b><div style="font-size:14px;color:#555">${t}</div></div><b>${p}</b></div>`).join("")}
+    <div style="margin:24px 20px;padding:16px;background:#000;color:#fff;text-align:center;font-size:18px;border-radius:8px">Confirm Saver</div></body>`);
+  const png = await shot.screenshot();
+  await shot.close();
+  await page.getByTestId("price-beat-file").setInputFiles({ name: "price.png", mimeType: "image/png", buffer: png });
+  await expect(page.getByTestId("price-beat-read")).toContainText("£27.94", { timeout: 60_000 });
+  await expect(page.getByTestId("price-beat-input")).toHaveValue("27.94");
+  await context.close();
 });

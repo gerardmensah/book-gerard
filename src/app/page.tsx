@@ -11,6 +11,8 @@ import { Footer, Header } from "@/components/Header";
 
 export default async function Home() {
   const s = await getSession();
+  // In the demo, everyone picks who they are first.
+  if (!s && env.demoAuth) redirect("/login");
   if (s?.role === "driver") redirect("/driver");
   if (s?.role === "hotel_account") redirect("/business");
   const [status, base] = await Promise.all([

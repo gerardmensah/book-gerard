@@ -117,3 +117,16 @@ describe("price beat", () => {
     expect(priceMatch(3000, 2499, 10, 75).status).toBe("cannot_beat");
   });
 });
+
+import { pricesIn } from "@/lib/ocr";
+describe("prices read from a screenshot", () => {
+  it("finds pound prices and puts the lowest first", () => {
+    expect(pricesIn("UberX £24.86\nComfort £31.20\nExec £45")).toEqual([2486, 3120, 4500]);
+  });
+  it("ignores small promo amounts and clock times", () => {
+    expect(pricesIn("£2 off your next trip\n09:41\nUberX 18.50")).toEqual([1850]);
+  });
+  it("returns nothing when there is no price", () => {
+    expect(pricesIn("Where to?")).toEqual([]);
+  });
+});
