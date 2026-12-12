@@ -33,6 +33,7 @@ test("customer books -> driver accepts -> trip completes -> payment captured -> 
   await expect(customer.getByTestId("marker-driver")).toBeVisible();
   await choosePlace(customer, "pickup", "Shard");
   await choosePlace(customer, "dropoff", "Canary Wharf");
+  await customer.getByTestId("ride-now").click(); // book-ahead is the default; this test rides now
   await expect(customer.getByTestId("fare")).toContainText("£");
   await expect(customer.getByTestId("driver-eta")).toContainText("to pickup");
   await customer.getByTestId("addon-child_seat").check();
@@ -124,6 +125,7 @@ test("driver offline -> only book ahead is offered; decline -> customer is point
   await expect(customer.getByTestId("driver-status")).toHaveAttribute("data-status", "available", { timeout: 15_000 });
   await choosePlace(customer, "pickup", "Paddington");
   await choosePlace(customer, "dropoff", "Savoy");
+  await customer.getByTestId("ride-now").click();
   await customer.getByTestId("request-ride").click();
   await customer.waitForURL(/\/booking\//);
   await driver.getByTestId("decline-offer").click();

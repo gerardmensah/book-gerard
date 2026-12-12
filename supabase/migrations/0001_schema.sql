@@ -1,4 +1,4 @@
--- Book Gerard: core schema.
+-- Core schema (first shipped as "Book Gerard").
 -- Money is stored in pence (integer). Times are timestamptz (UTC).
 -- Designed for many drivers from day one, even though one driver is live at launch.
 

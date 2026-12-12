@@ -25,10 +25,11 @@ function defaultLater(): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-export function BookingForm({ signedIn, mode, driverName, addons, saved, stripeKey, cards, profile, onAccountAllowed, initialStatus }: {
+export function BookingForm({ signedIn, mode, driverName, community, addons, saved, stripeKey, cards, profile, onAccountAllowed, initialStatus }: {
   signedIn: boolean;
   mode: "customer" | "business";
   driverName: string;
+  community?: string;
   addons: AddonOpt[];
   saved: { label: string; address: string; lat: number; lng: number }[];
   stripeKey: string;
@@ -40,7 +41,7 @@ export function BookingForm({ signedIn, mode, driverName, addons, saved, stripeK
   const router = useRouter();
   const { data: live } = useLive<Status>("/api/public/status", 5000, initialStatus, ["driver_locations", "drivers"]);
   const st = live ?? initialStatus;
-  const [d, setD] = useState<Draft>({ pickup: null, dropoff: null, extraStop: null, later: false, at: defaultLater(), passengers: 1, luggage: 0, notes: "", addons: [] });
+  const [d, setD] = useState<Draft>({ pickup: null, dropoff: null, extraStop: null, later: mode === "customer", at: defaultLater(), passengers: 1, luggage: 0, notes: "", addons: [] });
   const [guest, setGuest] = useState({ name: mode === "business" ? "" : profile.name, phone: mode === "business" ? "" : profile.phone, email: "" });
   const [payBy, setPayBy] = useState<"card" | "account">(mode === "business" && onAccountAllowed ? "account" : "card");
   const [cardId, setCardId] = useState<string>(cards[0]?.id ?? "");
@@ -138,6 +139,7 @@ export function BookingForm({ signedIn, mode, driverName, addons, saved, stripeK
     );
   }
 
+  const free = st.drivers.filter((x) => x.status === "available").length;
   const ready = !!(d.pickup && d.dropoff && quote && guest.name.trim().length >= 2 && (!wantsStop || d.extraStop));
   const pricing = !!(d.pickup && d.dropoff) && !quote && !quoteError;
   const toggleAddon = (code: string, on: boolean) => set({ addons: on ? [...d.addons, code] : d.addons.filter((c) => c !== code) });
@@ -152,7 +154,7 @@ export function BookingForm({ signedIn, mode, driverName, addons, saved, stripeK
             {st.status === "available" && <span className="absolute h-2.5 w-2.5 animate-radar rounded-full bg-success" />}
             <span className={`relative h-2.5 w-2.5 rounded-full ${STATUS_DOT[st.status]}`} />
           </span>
-          {st.mode === "single" ? `${driverName}: ` : ""}{STATUS_TEXT[st.status]}
+          {st.mode === "single" ? `${driverName}: ${STATUS_TEXT[st.status]}` : st.status === "available" ? `${free} local driver${free === 1 ? "" : "s"} free now` : "Book ahead · local drivers"}
         </div>
       </div>
 
@@ -160,6 +162,7 @@ export function BookingForm({ signedIn, mode, driverName, addons, saved, stripeK
       <div className="relative z-10 -mt-7 space-y-3 lg:order-1 lg:mt-0">
         <div className="card animate-rise rounded-[1.75rem] p-4">
           <h1 className="px-1 pb-3 text-[1.45rem] font-bold leading-tight tracking-tight text-navy">{mode === "business" ? "Book a ride for a guest" : "Where to?"}</h1>
+          {mode === "customer" && community && <p className="-mt-2 px-1 pb-3 text-sm text-muted">Licensed drivers who live in {community}. Book ahead and a neighbour drives you.</p>}
           <div className="grid grid-cols-[auto_1fr] gap-x-3 rounded-2xl bg-mist px-3.5">
             <div className="flex flex-col items-center py-5" aria-hidden="true">
               <span className="h-3 w-3 rounded-full bg-success ring-4 ring-success/20" />
@@ -173,11 +176,11 @@ export function BookingForm({ signedIn, mode, driverName, addons, saved, stripeK
           </div>
 
           <div className="relative mt-3 grid grid-cols-2 rounded-2xl bg-mist p-1" role="group" aria-label="When">
-            <span className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-xl bg-white shadow-soft transition-transform duration-300 ease-out ${later ? "translate-x-full" : ""}`} aria-hidden="true" />
-            <button type="button" disabled={offline} aria-pressed={!later} onClick={() => set({ later: false })} className={`relative z-10 flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl text-[15px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${!later ? "text-navy" : "text-muted"}`} data-testid="ride-now"><Icon name="bolt" size={17} /> Ride now</button>
+            <span className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-xl bg-white shadow-soft transition-transform duration-300 ease-out ${later ? "" : "translate-x-full"}`} aria-hidden="true" />
             <button type="button" aria-pressed={later} onClick={() => set({ later: true })} className={`relative z-10 flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl text-[15px] font-semibold transition ${later ? "text-navy" : "text-muted"}`} data-testid="book-ahead"><Icon name="calendar" size={17} /> Book ahead</button>
+            <button type="button" disabled={offline} aria-pressed={!later} onClick={() => set({ later: false })} className={`relative z-10 flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl text-[15px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${!later ? "text-navy" : "text-muted"}`} data-testid="ride-now"><Icon name="bolt" size={17} /> Ride now</button>
           </div>
-          {offline && <p className="mt-2 px-1 text-sm text-muted" data-testid="offline-note">{st.status === "busy" ? "Your driver is on a trip." : "Your driver is offline."} You can book ahead for a later time.</p>}
+          {offline && <p className="mt-2 px-1 text-sm text-muted" data-testid="offline-note">{st.mode === "single" ? (st.status === "busy" ? "Your driver is on a trip." : "Your driver is offline.") : "No local driver is free this minute."} You can book ahead for a later time.</p>}
           {later && (
             <div className="mt-3 animate-rise">
               <label className="label" htmlFor="at">Pickup date and time</label>

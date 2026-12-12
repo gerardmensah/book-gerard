@@ -9,7 +9,8 @@ export type Follow = { lat: number; lng: number; heading?: number | null };
 type Props = { markers: MapMarker[]; route?: [number, number][] | null; className?: string; follow?: Follow | null; padBottom?: number; /** "drive" has stronger road contrast for the driver. */ look?: "calm" | "drive" };
 
 const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || "";
-const LONDON = { lat: 51.5074, lng: -0.1278 };
+// Default view: Royal Wharf, London E16 (used only until there is something to show).
+const LONDON = { lat: 51.5022, lng: 0.0297 };
 const COLOR = { driver: "var(--navy)", pickup: "var(--success)", dropoff: "var(--navy)" } as const;
 const TITLE = { driver: "Driver", pickup: "Pickup", dropoff: "Drop-off" } as const;
 const CAR = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M4 13l1.600-4.600A2 2 0 0 1 7.500 7h9a2 2 0 0 1 1.900 1.400L20 13M4 13h16v4H4z"/></svg>';
@@ -91,7 +92,7 @@ function MapboxMap({ markers, route, className, follow, padBottom = 0, look = "c
       if (dead || !el.current) return;
       lib.current = m.default;
       m.default.accessToken = TOKEN;
-      const mp = new m.default.Map({ container: el.current, style: look === "drive" ? "mapbox://styles/mapbox/streets-v12" : "mapbox://styles/mapbox/light-v11", center: [LONDON.lng, LONDON.lat], zoom: 11, attributionControl: false });
+      const mp = new m.default.Map({ container: el.current, style: look === "drive" ? "mapbox://styles/mapbox/streets-v12" : "mapbox://styles/mapbox/light-v11", center: [LONDON.lng, LONDON.lat], zoom: 13, attributionControl: false });
       mp.addControl(new m.default.AttributionControl({ compact: true }), "bottom-right");
       mp.on("load", () => {
         mp.addSource("route", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [] } } });

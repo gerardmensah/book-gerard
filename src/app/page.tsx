@@ -4,7 +4,7 @@ import { asService, asUser } from "@/lib/db";
 import { env } from "@/lib/env";
 import { payments } from "@/lib/payments";
 import { publicStatus } from "@/lib/services/bookings";
-import { getAddons } from "@/lib/services/core";
+import { getAddons, getSettings } from "@/lib/services/core";
 import { BookingForm } from "@/components/BookingForm";
 import { Footer, Header } from "@/components/Header";
 
@@ -18,7 +18,8 @@ export default async function Home() {
       const addons = await getAddons(tx);
       const [d] = await tx`select d.display_name from settings s left join drivers d on d.id = s.primary_driver_id`;
       const [p] = s ? await tx`select stripe_customer_id from profiles where id = ${s.userId}` : [];
-      return { addons, driverName: (d?.display_name as string) ?? "Your driver", customerId: (p?.stripe_customer_id as string | null) ?? null };
+      const st = await getSettings(tx);
+      return { community: st.community_name, addons, driverName: (d?.display_name as string) ?? "Your driver", customerId: (p?.stripe_customer_id as string | null) ?? null };
     }),
   ]);
   const saved = s ? await asUser(s.userId, (tx) => tx`select label, address, lat, lng from saved_places order by created_at`) : [];
@@ -31,6 +32,7 @@ export default async function Home() {
           signedIn={!!s}
           mode="customer"
           driverName={base.driverName}
+          community={base.community}
           addons={base.addons.map((a) => ({ code: a.code, name: a.name, description: a.description, price_pence: a.price_pence }))}
           saved={saved.map((p) => ({ label: p.label, address: p.address, lat: p.lat, lng: p.lng }))}
           stripeKey={env.stripePublishableKey}

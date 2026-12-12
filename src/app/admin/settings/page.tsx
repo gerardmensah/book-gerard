@@ -25,7 +25,8 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
         </div>
         <div className="card space-y-3">
           <h2 className="h2">Branding</h2>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Development (community) name" name="community_name" defaultValue={s.community_name} required />
             <Field label="Brand name" name="brand_name" defaultValue={s.brand_name} required />
             <Field label="Tagline" name="brand_tagline" defaultValue={s.brand_tagline} />
             <Field label="Accent colour" name="accent_color" type="color" defaultValue={s.accent_color} />

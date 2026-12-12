@@ -16,7 +16,7 @@ export async function Header({ area }: { area?: "customer" | "driver" | "busines
       if (s.driverId) tabs.push({ href: "/driver", label: "Drive", icon: "nav" }, { href: "/driver/earnings", label: "Earnings", icon: "chart" });
     }
   }
-  const name = b?.brand_name ?? "Book Gerard";
+  const name = b?.brand_name ?? "Neighbour Drivers";
   return (
     <>
       <header className="sticky top-0 z-30 bg-navy text-white">
@@ -25,7 +25,7 @@ export async function Header({ area }: { area?: "customer" | "driver" | "busines
             <span className="grid h-8 w-8 place-items-center rounded-xl bg-accent text-base font-extrabold text-accent-ink" aria-hidden="true">{name.trim().charAt(0).toUpperCase()}</span>
             <span className="leading-none">
               <span className="block text-[15px] font-bold tracking-tight">{name}</span>
-              <span className="mt-0.5 block text-[10px] uppercase tracking-[0.18em] text-white/55">{b?.brand_tagline ?? "by Mensah Labs"}</span>
+              <span className="mt-0.5 block text-[10px] uppercase tracking-[0.18em] text-white/55">{b?.community_name ?? "Royal Wharf"}</span>
             </span>
           </Link>
           <nav className="ml-auto flex items-center gap-1 text-sm" aria-label={area ?? "main"}>

@@ -4,6 +4,9 @@ import type { PricingRules } from "../fare";
 export type Settings = {
   brand_name: string;
   brand_tagline: string;
+  community_name: string;
+  community_lat: number;
+  community_lng: number;
   accent_color: string;
   operator_name: string;
   tfl_operator_licence: string;

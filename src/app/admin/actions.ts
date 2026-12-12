@@ -47,7 +47,7 @@ export async function saveSettings(f: FormData) {
     if (email && !z.string().email().safeParse(email).success) throw new AppError("invalid", "Enter a valid support email.");
     const primary = str(f, "primary_driver_id") || null;
     await asService((tx) => tx`
-      update settings set brand_name = ${str(f, "brand_name") || "Book Gerard"}, brand_tagline = ${str(f, "brand_tagline")}, accent_color = ${accent},
+      update settings set brand_name = ${str(f, "brand_name") || "Neighbour Drivers"}, brand_tagline = ${str(f, "brand_tagline")}, community_name = ${str(f, "community_name") || "Royal Wharf"}, accent_color = ${accent},
         operator_name = ${str(f, "operator_name")}, tfl_operator_licence = ${str(f, "tfl_operator_licence")},
         operating_centre_address = ${str(f, "operating_centre_address")}, support_phone = ${str(f, "support_phone")}, support_email = ${email},
         dispatch_mode = ${str(f, "dispatch_mode") === "multi" ? "multi" : "single"}, primary_driver_id = ${primary},
