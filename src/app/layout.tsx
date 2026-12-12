@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { GeistSans } from "geist/font/sans";
-import localFont from "next/font/local";
 import { themeCssVars } from "@/theme";
 import { getBranding } from "@/lib/services/core";
 import { env } from "@/lib/env";
@@ -9,8 +8,6 @@ import { DemoBanner } from "@/components/DemoBanner";
 import { CookieConsent } from "@/components/CookieConsent";
 import { ServiceWorker } from "@/components/ServiceWorker";
 
-// Display face for headings and the name. Body text stays in Geist.
-const tenor = localFont({ src: "./fonts/TenorSans-Regular.woff2", weight: "400", variable: "--font-tenor", display: "swap" });
 
 export const dynamic = "force-dynamic";
 
@@ -26,12 +23,12 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#141312", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const b = await getBranding();
   return (
-    <html lang="en-GB" className={`${GeistSans.variable} ${tenor.variable}`}>
+    <html lang="en-GB" className={GeistSans.variable}>
       <head>
         <style dangerouslySetInnerHTML={{ __html: themeCssVars(b?.accent_color) }} />
       </head>

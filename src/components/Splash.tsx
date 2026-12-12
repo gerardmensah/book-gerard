@@ -5,8 +5,9 @@ export function Splash({ name, line }: { name: string; line: string }) {
   return (
     <div className="splash" aria-hidden="true" data-testid="splash">
       <LogoMark className="splash-mark h-24 w-24" />
-      <span className="splash-word font-display mt-6 text-2xl uppercase tracking-[0.42em]">{name}</span>
-      <span className="splash-line mt-3 text-[11px] uppercase tracking-[0.3em] text-white/55">{line}</span>
+      <span className="splash-word mt-5 text-4xl font-extrabold tracking-[-0.04em]">{name}</span>
+      <span className="splash-line mt-4 h-1 w-10 rounded-full bg-accent" />
+      <span className="splash-line mt-4 text-sm font-medium text-white/60">{line}</span>
     </div>
   );
 }

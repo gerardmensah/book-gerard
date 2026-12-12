@@ -20,25 +20,25 @@ export async function Header({ area }: { area?: "customer" | "driver" | "busines
   const name = b?.brand_name ?? "Vicino";
   return (
     <>
-      <header className="sticky top-0 z-30 bg-navy text-white">
+      <header className="sticky top-0 z-30 border-b border-line bg-white text-ink">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
           <Link href="/" className="flex items-center gap-2.5">
             <LogoMark className="h-7 w-7" />
             <span className="leading-none">
-              <span className="font-display block text-[17px] uppercase tracking-[0.22em]">{name}</span>
-              <span className="mt-0.5 block text-[10px] uppercase tracking-[0.2em] text-accent-soft">{b?.community_name ?? "Royal Wharf"}</span>
+              <span className="block text-[19px] font-extrabold tracking-[-0.03em]">{name}</span>
+              <span className="mt-0.5 block text-[11px] font-medium text-muted">{b?.community_name ?? "Royal Wharf"}</span>
             </span>
           </Link>
           <nav className="ml-auto flex items-center gap-1 text-sm" aria-label={area ?? "main"}>
             {tabs.map((t) => (
-              <Link key={t.href} href={t.href} className="hidden rounded-full px-3 py-1.5 font-medium text-white/80 transition hover:bg-white/10 hover:text-white md:block">{t.label}</Link>
+              <Link key={t.href} href={t.href} className="hidden rounded-full px-3 py-1.5 font-medium text-ink/70 transition hover:bg-mist hover:text-ink md:block">{t.label}</Link>
             ))}
             {s ? (
               <form action={signOutAction}>
-                <button className="cursor-pointer rounded-full px-3 py-1.5 font-medium text-white/60 transition hover:bg-white/10 hover:text-white">Sign out</button>
+                <button className="cursor-pointer rounded-full px-3 py-1.5 font-medium text-muted transition hover:bg-mist hover:text-ink">Sign out</button>
               </form>
             ) : (
-              <Link href="/login" className="rounded-full bg-white px-4 py-1.5 font-semibold text-navy transition hover:bg-white/90">Sign in</Link>
+              <Link href="/login" className="rounded-full bg-navy px-4 py-1.5 font-semibold text-white transition hover:bg-navy-soft">Sign in</Link>
             )}
           </nav>
         </div>

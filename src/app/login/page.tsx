@@ -52,10 +52,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
                   <form key={d.role} action={demoSignInAction} className="animate-rise" style={{ animationDelay: `${i * 70}ms` }}>
                     <input type="hidden" name="userId" value={u.id} />
                     <input type="hidden" name="next" value={next} />
-                    <button className="group flex w-full cursor-pointer items-center gap-4 rounded-3xl border border-line/70 bg-white p-5 text-left shadow-soft transition hover:border-navy/40 active:scale-[0.99]" data-testid={`role-${d.role}`}>
+                    <button className="group flex w-full cursor-pointer items-center gap-4 rounded-2xl border border-line bg-white p-5 text-left transition hover:border-navy/40 active:scale-[0.99]" data-testid={`role-${d.role}`}>
                       <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-navy text-white"><Icon name={d.icon} size={26} /></span>
                       <span className="min-w-0 flex-1">
-                        <span className="font-display block text-xl text-navy">{d.title}</span>
+                        <span className="block text-xl font-extrabold tracking-[-0.03em] text-navy">{d.title}</span>
                         <span className="mt-0.5 block text-sm text-muted">{d.text}</span>
                       </span>
                       <span className="text-muted transition group-hover:translate-x-0.5 group-hover:text-navy"><Icon name="chevron" size={20} /></span>

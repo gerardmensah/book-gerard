@@ -69,8 +69,8 @@ function markerEl(m: MapMarker): HTMLDivElement {
   if (m.kind === "driver") {
     el.style.cssText = `${base}width:36px;height:36px;border-radius:50%;background:var(--navy);outline:6px solid color-mix(in srgb, var(--accent) 35%, transparent);`;
     el.innerHTML = CAR;
-  } else if (m.kind === "pickup") el.style.cssText = `${base}width:20px;height:20px;border-radius:50%;background:var(--success);`;
-  else el.style.cssText = `${base}width:20px;height:20px;border-radius:6px;background:var(--navy);`;
+  } else if (m.kind === "pickup") el.style.cssText = `${base}width:20px;height:20px;border-radius:50%;background:var(--white);border:5px solid var(--navy);`;
+  else el.style.cssText = `${base}width:20px;height:20px;border-radius:5px;background:var(--accent);border:4px solid var(--navy);`;
   return el;
 }
 
@@ -97,8 +97,8 @@ function MapboxMap({ markers, route, className, follow, padBottom = 0, look = "c
       mp.on("load", () => {
         mp.addSource("route", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [] } } });
         const layout = { "line-cap": "round", "line-join": "round" } as const;
-        mp.addLayer({ id: "route-case", type: "line", source: "route", layout, paint: { "line-color": "#ffffff", "line-width": 10, "line-opacity": 0.95 } });
-        mp.addLayer({ id: "route", type: "line", source: "route", layout, paint: { "line-color": "#141312", "line-width": 5.5 } });
+        mp.addLayer({ id: "route-case", type: "line", source: "route", layout, paint: { "line-color": "#000000", "line-width": 10, "line-opacity": 1 } });
+        mp.addLayer({ id: "route", type: "line", source: "route", layout, paint: { "line-color": "#ffe600", "line-width": 5.5 } });
         map.current = mp;
         draw();
       });

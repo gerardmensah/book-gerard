@@ -42,7 +42,7 @@ const int = (f: FormData, k: string, min: number, max: number) => {
 export async function saveSettings(f: FormData) {
   await run(f, async () => {
     const accent = str(f, "accent_color");
-    if (!/^#[0-9a-fA-F]{6}$/.test(accent)) throw new AppError("invalid", "Accent colour must look like #1f4636.");
+    if (!/^#[0-9a-fA-F]{6}$/.test(accent)) throw new AppError("invalid", "Accent colour must look like #ffe600.");
     const email = str(f, "support_email");
     if (email && !z.string().email().safeParse(email).success) throw new AppError("invalid", "Enter a valid support email.");
     const primary = str(f, "primary_driver_id") || null;
