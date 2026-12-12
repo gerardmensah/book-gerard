@@ -163,3 +163,23 @@ export function splitCommission(farePence: number, commissionPct: number): { com
   const commission = Math.round((farePence * pct) / 100);
   return { commission_pence: commission, driver_pence: farePence - commission };
 }
+
+export type PriceMatchResult = {
+  /** beaten: we go under their price. already_cheaper: our normal fare is lower anyway. cannot_beat: their price is below our floor. */
+  status: "beaten" | "already_cheaper" | "cannot_beat";
+  /** What the customer pays for the ride (before add-ons). */
+  ridePence: number;
+  discountPence: number;
+};
+
+/**
+ * Price beat. `ourRidePence` is our normal fare for the ride (no add-ons).
+ * We aim `beatPct` under the other price, but never below `floorPct` of our own fare.
+ */
+export function priceMatch(ourRidePence: number, competitorPence: number, beatPct: number, floorPct: number): PriceMatchResult {
+  if (competitorPence >= ourRidePence) return { status: "already_cheaper", ridePence: ourRidePence, discountPence: 0 };
+  const target = Math.round(competitorPence * (1 - beatPct / 100));
+  const floor = Math.ceil(ourRidePence * (floorPct / 100));
+  if (target < floor) return { status: "cannot_beat", ridePence: ourRidePence, discountPence: 0 };
+  return { status: "beaten", ridePence: target, discountPence: ourRidePence - target };
+}

@@ -36,6 +36,18 @@ test("customer books -> driver accepts -> trip completes -> payment captured -> 
   await customer.getByTestId("ride-now").click(); // book-ahead is the default; this test rides now
   await expect(customer.getByTestId("fare")).toContainText("£");
   await expect(customer.getByTestId("driver-eta")).toContainText("to pickup");
+  // price beat: a made-up low price is refused, a fair one is beaten
+  const full = Number((await customer.getByTestId("fare").innerText()).replace(/[^0-9.]/g, ""));
+  await customer.getByTestId("price-beat-input").fill("3.00");
+  await customer.getByTestId("price-beat-go").click();
+  await expect(customer.getByTestId("price-beat-result")).toHaveAttribute("data-status", "cannot_beat");
+  await expect(customer.getByTestId("fare")).toContainText(full.toFixed(2));
+  await customer.getByRole("button", { name: "Remove" }).click();
+  await customer.getByTestId("price-beat-input").fill((full * 0.95).toFixed(2));
+  await customer.getByTestId("price-beat-go").click();
+  await expect(customer.getByTestId("price-beat-result")).toHaveAttribute("data-status", "beaten");
+  const beaten = Number((await customer.getByTestId("fare").innerText()).replace(/[^0-9.]/g, ""));
+  expect(beaten).toBeLessThan(full * 0.9);
   await customer.getByTestId("addon-child_seat").check();
   await expect(customer.getByTestId("quote")).toContainText("Child seat");
   await customer.getByTestId("request-ride").click();

@@ -87,3 +87,14 @@ What was tested: the database, RLS, fare engine, dispatch, the full booking flow
 - `npm run cf:deploy:kv` deploys with static files in a Cloudflare KV store (`wrangler.kv.jsonc`).
 - Why: the normal Workers Assets upload could not be used from the cloud session that did the first deploy.
 - `npm run cf:deploy` (Workers Assets) still works from a normal computer and is the better choice there.
+
+## Price beat (other-app price)
+
+- Customers send a screenshot of another app's price, or type the price. We go a set % under it (default 10%).
+- We never go below a floor (default 75% of our own fare). This is the guard against fake screenshots and typed prices: the most anyone can take off is a quarter.
+- Only the ride is matched. Add-ons, waiting time and extra stops are charged as normal.
+- A shown price works once, for 30 minutes, for the person who sent it. Max 8 checks an hour each.
+- Screenshots are read by Claude (`ANTHROPIC_API_KEY`). The picture is not stored; only the price, app name and place names are kept.
+- With no key set, the screenshot button is hidden and customers type the price.
+- The app wording says "another app", not a brand name. Get legal advice before advertising against a named competitor.
+- Not tested with a real key or a real screenshot yet.

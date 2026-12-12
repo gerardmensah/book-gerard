@@ -54,7 +54,8 @@ export async function saveSettings(f: FormData) {
         offer_timeout_seconds = ${int(f, "offer_timeout_seconds", 10, 600)},
         scheduled_assignment = ${str(f, "scheduled_assignment") === "auto_dispatch" ? "auto_dispatch" : "on_creation"},
         scheduled_dispatch_lead_minutes = ${int(f, "scheduled_dispatch_lead_minutes", 5, 240)},
-        default_commission_pct = ${int(f, "default_commission_pct", 0, 100)}, auth_buffer_pct = ${int(f, "auth_buffer_pct", 0, 100)}, updated_at = now()
+        default_commission_pct = ${int(f, "default_commission_pct", 0, 100)}, auth_buffer_pct = ${int(f, "auth_buffer_pct", 0, 100)},
+        price_beat_enabled = ${str(f, "price_beat_enabled") === "on"}, price_beat_pct = ${int(f, "price_beat_pct", 0, 50)}, price_beat_floor_pct = ${int(f, "price_beat_floor_pct", 30, 100)}, updated_at = now()
       where id = 1`);
   });
 }

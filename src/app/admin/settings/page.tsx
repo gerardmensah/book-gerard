@@ -61,6 +61,15 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
             <Field label="Card hold buffer %" name="auth_buffer_pct" type="number" min={0} max={100} defaultValue={s.auth_buffer_pct} hint="Extra held on the card to cover waiting time and extra stops. Unused hold is released." required />
           </div>
         </div>
+        <div className="card space-y-3">
+          <h2 className="h2">Price beat</h2>
+          <p className="text-sm text-muted">Customers show a price from another app. We go under it, but never below your floor.</p>
+          <label className="flex items-center gap-2 text-sm font-medium text-ink"><input type="checkbox" name="price_beat_enabled" defaultChecked={s.price_beat_enabled} className="h-4 w-4" /> Price beat is on</label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Go this % under their price" name="price_beat_pct" type="number" min={0} max={50} defaultValue={s.price_beat_pct} required />
+            <Field label="Never go below this % of our own fare" name="price_beat_floor_pct" type="number" min={30} max={100} defaultValue={s.price_beat_floor_pct} hint="75 means the most we ever take off is a quarter of our normal fare." required />
+          </div>
+        </div>
         <button className="btn-primary" data-testid="save-settings">Save settings</button>
       </form>
     </div>

@@ -7,6 +7,9 @@ export type Settings = {
   community_name: string;
   community_lat: number;
   community_lng: number;
+  price_beat_enabled: boolean;
+  price_beat_pct: number;
+  price_beat_floor_pct: number;
   accent_color: string;
   operator_name: string;
   tfl_operator_licence: string;

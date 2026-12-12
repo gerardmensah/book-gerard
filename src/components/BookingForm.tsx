@@ -25,11 +25,12 @@ function defaultLater(): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-export function BookingForm({ signedIn, mode, driverName, community, addons, saved, stripeKey, cards, profile, onAccountAllowed, initialStatus }: {
+export function BookingForm({ signedIn, mode, driverName, community, priceBeat, addons, saved, stripeKey, cards, profile, onAccountAllowed, initialStatus }: {
   signedIn: boolean;
   mode: "customer" | "business";
   driverName: string;
   community?: string;
+  priceBeat?: { pct: number; reader: boolean } | null;
   addons: AddonOpt[];
   saved: { label: string; address: string; lat: number; lng: number }[];
   stripeKey: string;
@@ -51,6 +52,10 @@ export function BookingForm({ signedIn, mode, driverName, community, addons, sav
   const [error, setError] = useState("");
   const [pay, setPay] = useState<{ id: string; clientSecret: string } | null>(null);
   const [editGuest, setEditGuest] = useState(false);
+  const [match, setMatch] = useState<{ id: string; competitorPence: number } | null>(null);
+  const [matchBusy, setMatchBusy] = useState(false);
+  const [matchError, setMatchError] = useState("");
+  const [typed, setTyped] = useState("");
   const set = (patch: Partial<Draft>) => setD((cur) => ({ ...cur, ...patch }));
 
   // Keep the draft through sign-in.
@@ -75,13 +80,13 @@ export function BookingForm({ signedIn, mode, driverName, community, addons, sav
   const scheduledFor = later && d.at ? new Date(d.at).toISOString() : null;
   const wantsStop = d.addons.includes("extra_stop");
 
-  const quoteKey = JSON.stringify([d.pickup, d.dropoff, wantsStop ? d.extraStop : null, scheduledFor, d.addons]);
+  const quoteKey = JSON.stringify([d.pickup, d.dropoff, wantsStop ? d.extraStop : null, scheduledFor, d.addons, match?.id]);
   useEffect(() => {
     if (!d.pickup || !d.dropoff) return;
     let dead = false;
     const t = setTimeout(async () => {
       try {
-        const q = await api<Quote>("/api/quote", { pickup: d.pickup, dropoff: d.dropoff, extraStop: wantsStop ? d.extraStop : null, scheduledFor, addons: d.addons });
+        const q = await api<Quote>("/api/quote", { pickup: d.pickup, dropoff: d.dropoff, extraStop: wantsStop ? d.extraStop : null, scheduledFor, addons: d.addons, priceMatchId: match?.id ?? null });
         if (!dead) { setQuote(q); setQuoteError(""); }
       } catch (e) {
         if (!dead) { setQuote(null); setQuoteError(e instanceof Error ? e.message : "Could not get a price."); }
@@ -100,12 +105,47 @@ export function BookingForm({ signedIn, mode, driverName, community, addons, sav
     return m;
   }, [st, d.pickup, d.dropoff, driverName]);
 
+  // Price beat: send a screenshot (shrunk in the browser first) or a typed price.
+  const sendMatch = async (body: unknown) => {
+    setMatchBusy(true);
+    setMatchError("");
+    try {
+      const res = await api<{ id: string; competitorPence: number; pickup: Draft["pickup"]; dropoff: Draft["dropoff"] }>("/api/price-match", body);
+      setMatch({ id: res.id, competitorPence: res.competitorPence });
+      setTyped("");
+      setD((cur) => ({ ...cur, pickup: cur.pickup ?? res.pickup, dropoff: cur.dropoff ?? res.dropoff }));
+    } catch (e) {
+      setMatchError(e instanceof Error ? e.message : "Could not check that price.");
+    } finally {
+      setMatchBusy(false);
+    }
+  };
+  const sendScreenshot = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const bmp = await createImageBitmap(file);
+      const scale = Math.min(1, 1568 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(bmp.width * scale);
+      c.height = Math.round(bmp.height * scale);
+      c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
+      await sendMatch({ image: c.toDataURL("image/jpeg", 0.85).split(",")[1], mediaType: "image/jpeg" });
+    } catch {
+      setMatchError("We could not open that picture. Try another one, or type the price in.");
+    }
+  };
+  const sendTyped = () => {
+    const pounds = Number(typed.replace(/[£,\s]/g, ""));
+    if (!Number.isFinite(pounds) || pounds <= 0) return setMatchError("Type the price in pounds, like 23.50.");
+    void sendMatch({ pricePence: Math.round(pounds * 100) });
+  };
+
   const submit = async () => {
     setBusy(true);
     setError("");
     try {
       const res = await api<{ id: string; clientSecret: string | null }>("/api/bookings", {
-        pickup: d.pickup, dropoff: d.dropoff, extraStop: wantsStop ? d.extraStop : null, scheduledFor, addons: d.addons,
+        pickup: d.pickup, dropoff: d.dropoff, extraStop: wantsStop ? d.extraStop : null, scheduledFor, addons: d.addons, priceMatchId: match?.id ?? null,
         passengers: d.passengers, luggage: d.luggage, notes: d.notes,
         passengerName: guest.name, passengerPhone: guest.phone, passengerEmail: guest.email,
         paymentMethod: payBy, cardId: payBy === "card" && cardId ? cardId : null,
@@ -189,6 +229,41 @@ export function BookingForm({ signedIn, mode, driverName, community, addons, sav
           )}
         </div>
 
+        {mode === "customer" && priceBeat && (
+          <div className="card animate-rise p-4" data-testid="price-beat">
+            <div className="flex items-start gap-3">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-accent/20 text-navy"><Icon name="bolt" size={20} /></span>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-[15px] font-bold text-navy">Got a price from another app?</h2>
+                <p className="text-sm text-muted">Show us. We will try to beat it by {priceBeat.pct}%.</p>
+              </div>
+            </div>
+            {!signedIn ? (
+              <a href="/login" className="btn-ghost mt-3 w-full">Sign in to check a price</a>
+            ) : match ? (
+              <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-mist px-3.5 py-2.5 text-sm">
+                <span className="font-semibold text-ink" data-testid="price-beat-their">Their price: {formatPence(match.competitorPence)}</span>
+                <button type="button" className="cursor-pointer font-semibold text-navy underline underline-offset-4" onClick={() => setMatch(null)}>Remove</button>
+              </div>
+            ) : (
+              <div className="mt-3 space-y-2">
+                {priceBeat.reader && (
+                  <label className={`btn-ghost w-full cursor-pointer ${matchBusy ? "pointer-events-none opacity-60" : ""}`}>
+                    <Icon name="plus" size={17} /> {matchBusy ? "Reading your screenshot…" : "Send a screenshot"}
+                    <input type="file" accept="image/*" className="sr-only" data-testid="price-beat-file" disabled={matchBusy} onChange={(e) => { void sendScreenshot(e.target.files?.[0]); e.target.value = ""; }} />
+                  </label>
+                )}
+                <div className="flex gap-2">
+                  <label className="sr-only" htmlFor="their-price">Their price in pounds</label>
+                  <input id="their-price" inputMode="decimal" className="input flex-1" placeholder={priceBeat.reader ? "Or type their price, like 23.50" : "Type their price, like 23.50"} value={typed} onChange={(e) => setTyped(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") sendTyped(); }} data-testid="price-beat-input" />
+                  <button type="button" className="btn-ghost shrink-0" disabled={matchBusy || !typed.trim()} onClick={sendTyped} data-testid="price-beat-go">Check</button>
+                </div>
+              </div>
+            )}
+            {matchError && <p className="mt-2 text-sm text-danger" role="alert" data-testid="price-beat-error">{matchError}</p>}
+          </div>
+        )}
+
         {pricing && (
           <div className="panel" aria-busy="true" aria-label="Working out your fare">
             <div className="skeleton h-3 w-20 opacity-30" />
@@ -217,6 +292,14 @@ export function BookingForm({ signedIn, mode, driverName, community, addons, sav
                 Driver {miles(quote.driver.distanceM)} away · {mins(quote.driver.etaSeconds)} to pickup
               </p>
             )}
+            {quote.priceMatch && (
+              <p className="mt-3 rounded-2xl bg-white/10 px-3.5 py-2.5 text-sm font-medium text-white" data-testid="price-beat-result" data-status={quote.priceMatch.status}>
+                {quote.priceMatch.status === "beaten" && <>Price beaten. Their price {formatPence(quote.priceMatch.competitorPence)}. <span className="text-accent">You save {formatPence(quote.priceMatch.competitorPence - (quote.totalPence - quote.fare.addon_lines.reduce((n, l) => n + l.pence, 0)))}.</span></>}
+                {quote.priceMatch.status === "already_cheaper" && <>Good news: we are already cheaper than {formatPence(quote.priceMatch.competitorPence)}.</>}
+                {quote.priceMatch.status === "cannot_beat" && <>Sorry, we cannot beat {formatPence(quote.priceMatch.competitorPence)} for this trip. This is our best price.</>}
+                {quote.priceMatch.status === "expired" && <>That price check has run out. Please check the price again.</>}
+              </p>
+            )}
             <details className="mt-3 text-sm text-white/70">
               <summary className="cursor-pointer font-medium text-white/85 underline-offset-4 hover:underline">How this is worked out</summary>
               <ul className="mt-2 space-y-1">
@@ -224,6 +307,7 @@ export function BookingForm({ signedIn, mode, driverName, community, addons, sav
                 {quote.fare.night_applied && <li>Night rate +{formatPence(quote.fare.night_uplift_pence)}</li>}
                 {quote.fare.minimum_adjustment_pence > 0 && <li>Minimum fare applies</li>}
                 {[...quote.fare.airport_lines, ...quote.fare.addon_lines].map((l) => <li key={l.code}>{l.label} {formatPence(l.pence)}</li>)}
+                {quote.priceMatch?.status === "beaten" && <li>Price beat −{formatPence(quote.priceMatch.discountPence)}</li>}
                 <li>Waiting time and extra stops, if any, are added at the end.</li>
                 {quote.approximate && <li>Demo distances are rough (no Mapbox token set).</li>}
               </ul>

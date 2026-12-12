@@ -2,7 +2,7 @@ import { z } from "zod";
 import { asService, asUser, j, type Tx } from "../db";
 import { decideNextOffer, offerExpiry, scheduledDispatchDue, type Candidate } from "../dispatch";
 import { AppError, env, liveBlockers } from "../env";
-import { calculateFare, haversineM, splitCommission, type FareAddon, type FareBreakdown, type LatLng } from "../fare";
+import { calculateFare, haversineM, priceMatch, splitCommission, type FareAddon, type FareBreakdown, type LatLng } from "../fare";
 import { maps } from "../maps";
 import { notify, type Recipient } from "../notifications";
 import { bookingConfirmation, londonTime, receipt, simple, type ConfirmationDetails } from "../notifications/templates";
@@ -24,6 +24,8 @@ export const QuoteInput = z.object({
   /** ISO time for a scheduled ride. Leave out for "ride now". */
   scheduledFor: z.string().datetime({ offset: true }).nullish(),
   addons: z.array(z.string().max(40)).max(10).default([]),
+  /** A price from another app that we should try to beat (see /api/price-match). */
+  priceMatchId: z.string().uuid().nullish(),
 });
 
 export const BookingInput = QuoteInput.extend({
@@ -49,6 +51,8 @@ export type Quote = {
   /** Nearest available driver right now. null when nobody is available. */
   driver: { etaSeconds: number; distanceM: number } | null;
   approximate: boolean;
+  /** Set when the customer showed us a price from another app. */
+  priceMatch: { id: string; status: "beaten" | "already_cheaper" | "cannot_beat" | "expired"; competitorPence: number; provider: string; discountPence: number; normalPence: number } | null;
 };
 
 // ---------------------------------------------------------------- availability + quote
@@ -106,7 +110,8 @@ export async function publicStatus() {
 export async function quote(raw: unknown, tx?: Tx): Promise<Quote> {
   const input = QuoteInput.parse(raw);
   const run = async (t: Tx): Promise<Quote> => {
-    const [pricing, addons, drivers] = [await getPricing(t), await getAddons(t), await loadDrivers(t, await getSettings(t))];
+    const settings = await getSettings(t);
+    const [pricing, addons, drivers] = [await getPricing(t), await getAddons(t), await loadDrivers(t, settings)];
     const picked: FareAddon[] = addons.filter((a) => input.addons.includes(a.code)).map((a) => ({ code: a.code, name: a.name, price_pence: a.price_pence }));
     const viaStop = input.extraStop && picked.some((a) => a.code === "extra_stop") ? [input.extraStop] : [];
     const route = await maps().route([input.pickup, ...viaStop, input.dropoff]);
@@ -120,12 +125,24 @@ export async function quote(raw: unknown, tx?: Tx): Promise<Quote> {
     const scheduled = !!input.scheduledFor;
     const pickupTime = scheduled ? new Date(input.scheduledFor!) : new Date(Date.now() + (nearest?.etaSeconds ?? 600) * 1000);
     const fare = calculateFare({ distanceM: route.distanceM, durationS: route.durationS, pickupTime, pickup: input.pickup, dropoff: input.dropoff, addons: picked }, pricing);
+    // Price beat: only the ride itself is matched. Add-ons are charged on top as normal.
+    let match: Quote["priceMatch"] = null;
+    if (input.priceMatchId && settings.price_beat_enabled) {
+      const [m] = await t`select id, provider, competitor_pence, (expires_at < now() or booking_id is not null) as stale from price_matches where id = ${input.priceMatchId}`;
+      if (m) {
+        const addonPence = fare.addon_lines.reduce((n, l) => n + l.pence, 0);
+        const normal = fare.total_pence - addonPence;
+        const r = m.stale ? { status: "expired" as const, discountPence: 0 } : priceMatch(normal, m.competitor_pence, settings.price_beat_pct, settings.price_beat_floor_pct);
+        match = { id: m.id, status: r.status, competitorPence: m.competitor_pence, provider: m.provider, discountPence: r.discountPence, normalPence: fare.total_pence };
+      }
+    }
     return {
+      priceMatch: match,
       distanceM: route.distanceM,
       durationS: route.durationS,
       geometry: route.geometry,
       fare,
-      totalPence: fare.total_pence,
+      totalPence: fare.total_pence - (match?.discountPence ?? 0),
       pickupTime: pickupTime.toISOString(),
       scheduled,
       addons: picked,
@@ -233,6 +250,13 @@ export async function createBooking(actor: Actor, raw: unknown) {
         ${onAccount ? "requested" : "pending_payment"}, ${forBusiness ? "hotel_portal" : actor.role === "admin" ? "admin" : "app"},
         ${input.paymentMethod}, ${!env.liveBookings})
       returning id, reference`;
+
+    if (q.priceMatch?.status === "beaten") {
+      // A shown price can be used once, and only by the person who sent it.
+      const used = await tx`update price_matches set booking_id = ${b.id} where id = ${q.priceMatch.id} and user_id = ${actor.userId} and booking_id is null returning id`;
+      if (!used.length) throw new AppError("price_match", "That price check can no longer be used. Please check the price again.", 409);
+      await tx`update bookings set price_match_id = ${q.priceMatch.id}, price_match_discount_pence = ${q.priceMatch.discountPence} where id = ${b.id}`;
+    }
 
     if (onAccount) {
       await tx`insert into payments (booking_id, provider, status) values (${b.id}, 'account', 'pending')`;

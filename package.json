@@ -20,6 +20,7 @@
     "cf:deploy:kv": "opennextjs-cloudflare build && node scripts/cf-kv-assets.mjs && wrangler kv bulk put .open-next/kv-assets.json --namespace-id 5a3091155f524e9bba3005f820cc3be6 --remote && wrangler deploy -c wrangler.kv.jsonc"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@stripe/react-stripe-js": "^8.0.0",
     "@stripe/stripe-js": "^10.5.0",
     "@supabase/ssr": "^0.12.7",

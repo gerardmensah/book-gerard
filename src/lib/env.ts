@@ -58,6 +58,10 @@ export const env = {
   get twilioFrom() {
     return process.env.TWILIO_FROM_NUMBER || "";
   },
+  /** Reads price screenshots for the price-beat feature. Without it customers type the price in. */
+  get anthropicKey() {
+    return process.env.ANTHROPIC_API_KEY || "";
+  },
   get cronSecret() {
     return process.env.CRON_SECRET || "";
   },

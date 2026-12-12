@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateFare, isNight, splitCommission, type PricingRules } from "@/lib/fare";
+import { calculateFare, isNight, priceMatch, splitCommission, type PricingRules } from "@/lib/fare";
 
 const rules: PricingRules = {
   base_fare_pence: 400,
@@ -99,5 +99,21 @@ describe("fare engine", () => {
     expect(splitCommission(3333, 15)).toEqual({ commission_pence: 500, driver_pence: 2833 });
     expect(splitCommission(1000, 0)).toEqual({ commission_pence: 0, driver_pence: 1000 });
     expect(splitCommission(1000, 250)).toEqual({ commission_pence: 1000, driver_pence: 0 });
+  });
+});
+
+describe("price beat", () => {
+  it("goes 10% under their price when that is above our floor", () => {
+    expect(priceMatch(3000, 2800, 10, 75)).toEqual({ status: "beaten", ridePence: 2520, discountPence: 480 });
+  });
+  it("does nothing when we are already cheaper or level", () => {
+    expect(priceMatch(2000, 2500, 10, 75)).toEqual({ status: "already_cheaper", ridePence: 2000, discountPence: 0 });
+    expect(priceMatch(2000, 2000, 10, 75).status).toBe("already_cheaper");
+  });
+  it("never goes below the floor, however low the shown price", () => {
+    expect(priceMatch(3000, 1000, 10, 75)).toEqual({ status: "cannot_beat", ridePence: 3000, discountPence: 0 });
+    // 2500 less 10% = 2250 = exactly the 75% floor of 3000: allowed
+    expect(priceMatch(3000, 2500, 10, 75).status).toBe("beaten");
+    expect(priceMatch(3000, 2499, 10, 75).status).toBe("cannot_beat");
   });
 });
