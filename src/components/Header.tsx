@@ -23,10 +23,10 @@ export async function Header({ area }: { area?: "customer" | "driver" | "busines
       <header className="sticky top-0 z-30 bg-navy text-white">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
           <Link href="/" className="flex items-center gap-2.5">
-            <LogoMark />
+            <LogoMark className="h-7 w-7" />
             <span className="leading-none">
               <span className="font-display block text-[17px] uppercase tracking-[0.22em]">{name}</span>
-              <span className="mt-0.5 block text-[10px] uppercase tracking-[0.2em] text-accent">{b?.community_name ?? "Royal Wharf"}</span>
+              <span className="mt-0.5 block text-[10px] uppercase tracking-[0.2em] text-accent-soft">{b?.community_name ?? "Royal Wharf"}</span>
             </span>
           </Link>
           <nav className="ml-auto flex items-center gap-1 text-sm" aria-label={area ?? "main"}>

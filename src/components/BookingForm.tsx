@@ -16,7 +16,7 @@ type Draft = { pickup: PlaceValue | null; dropoff: PlaceValue | null; extraStop:
 
 const DRAFT_KEY = "bg_booking_draft";
 const STATUS_TEXT = { available: "Available now", busy: "Busy on a trip", offline: "Offline" } as const;
-const STATUS_DOT = { available: "bg-success", busy: "bg-accent", offline: "bg-muted" } as const;
+const STATUS_DOT = { available: "bg-success", busy: "bg-[#c58a2b]", offline: "bg-muted" } as const;
 
 function defaultLater(): string {
   const d = new Date(Date.now() + 2 * 3600_000);
@@ -279,7 +279,7 @@ export function BookingForm({ signedIn, mode, driverName, community, priceBeat, 
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/60">Fare estimate</p>
                 <p className="num mt-1 text-[2.75rem] font-bold leading-none" data-testid="fare">{formatPence(quote.totalPence)}</p>
               </div>
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/10 text-accent"><Icon name="car" size={26} /></span>
+              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/10 text-accent-soft"><Icon name="car" size={26} /></span>
             </div>
             <div className="mt-4 flex flex-wrap gap-2 text-[13px] font-semibold">
               <span className="pill bg-white/12 text-white"><Icon name="nav" size={13} /> {miles(quote.distanceM)}</span>
@@ -294,7 +294,7 @@ export function BookingForm({ signedIn, mode, driverName, community, priceBeat, 
             )}
             {quote.priceMatch && (
               <p className="mt-3 rounded-2xl bg-white/10 px-3.5 py-2.5 text-sm font-medium text-white" data-testid="price-beat-result" data-status={quote.priceMatch.status}>
-                {quote.priceMatch.status === "beaten" && <>Price beaten. Their price {formatPence(quote.priceMatch.competitorPence)}. <span className="text-accent">You save {formatPence(quote.priceMatch.competitorPence - (quote.totalPence - quote.fare.addon_lines.reduce((n, l) => n + l.pence, 0)))}.</span></>}
+                {quote.priceMatch.status === "beaten" && <>Price beaten. Their price {formatPence(quote.priceMatch.competitorPence)}. <span className="text-accent-soft">You save {formatPence(quote.priceMatch.competitorPence - (quote.totalPence - quote.fare.addon_lines.reduce((n, l) => n + l.pence, 0)))}.</span></>}
                 {quote.priceMatch.status === "already_cheaper" && <>Good news: we are already cheaper than {formatPence(quote.priceMatch.competitorPence)}.</>}
                 {quote.priceMatch.status === "cannot_beat" && <>Sorry, we cannot beat {formatPence(quote.priceMatch.competitorPence)} for this trip. This is our best price.</>}
                 {quote.priceMatch.status === "expired" && <>That price check has run out. Please check the price again.</>}

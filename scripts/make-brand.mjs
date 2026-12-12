@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import opentype from "opentype.js";
 
-const C = { noir: "#141312", ivory: "#f6f1e7", champagne: "#b9975b", paper: "#fbf8f2", stone: "#6f695e", line: "#e6dfd0", pine: "#1f6f4a", brick: "#a8362b", white: "#ffffff" };
+const C = { noir: "#141312", ivory: "#f6f1e7", green: "#1f4636", sage: "#a9c4b2", paper: "#fbf8f2", stone: "#6f695e", line: "#e6dfd0", pine: "#1f6f4a", brick: "#a8362b", white: "#ffffff" };
 const woff = fs.readFileSync("node_modules/@fontsource/tenor-sans/files/tenor-sans-latin-400-normal.woff");
 const font = opentype.parse(woff.buffer.slice(woff.byteOffset, woff.byteOffset + woff.byteLength));
 
@@ -18,10 +18,8 @@ function text(str, size, track = 0) {
   return { d, w: x - track, top, bottom };
 }
 
-// The mark: a V inside a fine champagne ring. A seal, like a house crest.
-const V = text("V", 58);
-const markInner = (ink, ring = C.champagne, sw = 2.4) =>
-  `<circle cx="50" cy="50" r="36" fill="none" stroke="${ring}" stroke-width="${sw}"/><path transform="translate(${(50 - V.w / 2).toFixed(2)} ${(50 - (V.top + V.bottom) / 2).toFixed(2)})" d="${V.d}" fill="${ink}"/>`;
+// The mark: a drawn V. One bold stroke, one fine stroke. No ring, no tile needed.
+const markInner = (ink) => `<g transform="translate(50 51) scale(.64) translate(-47 -51)"><path d="M12 12H30L53.5 68 75.5 12H82L52 90H46Z" fill="${ink}"/></g>`;
 const mark = (tile, ink) => `<rect width="100" height="100" rx="22" fill="${tile}"/>${markInner(ink)}`;
 const svg = (w, h, inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Vicino">${inner}</svg>\n`;
 

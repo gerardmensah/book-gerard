@@ -9,13 +9,15 @@ export const theme = {
   line: "#e6dfd0",
   ink: "#141312",
   muted: "#6f695e",
-  accent: "#b9975b",
-  accentInk: "#141312",
+  accent: "#1f4636",
+  accentInk: "#f6f1e7",
+  // A pale tint of the accent, for small details on dark panels.
+  accentSoft: "#a9c4b2",
   danger: "#a8362b",
   success: "#1f6f4a",
 } as const;
 
 export function themeCssVars(accentOverride?: string): string {
   const t = { ...theme, accent: accentOverride && /^#[0-9a-fA-F]{6}$/.test(accentOverride) ? accentOverride : theme.accent };
-  return `:root{--navy:${t.navy};--navy-deep:${t.navyDeep};--navy-soft:${t.navySoft};--white:${t.white};--mist:${t.mist};--line:${t.line};--ink:${t.ink};--muted:${t.muted};--accent:${t.accent};--accent-ink:${t.accentInk};--danger:${t.danger};--success:${t.success};}`;
+  return `:root{--navy:${t.navy};--navy-deep:${t.navyDeep};--navy-soft:${t.navySoft};--white:${t.white};--mist:${t.mist};--line:${t.line};--ink:${t.ink};--muted:${t.muted};--accent:${t.accent};--accent-ink:${t.accentInk};--accent-soft:${t.accentSoft};--danger:${t.danger};--success:${t.success};}`;
 }

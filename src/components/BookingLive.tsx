@@ -94,15 +94,15 @@ export function BookingLive({ id, initial, canCancelRoles, backHref }: { id: str
           <div className="mt-3 flex items-center gap-4">
             {searching && (
               <span className="relative grid h-14 w-14 shrink-0 place-items-center" aria-hidden="true">
-                <span className="absolute h-10 w-10 animate-radar rounded-full bg-accent" />
-                <span className="absolute h-10 w-10 animate-radar rounded-full bg-accent [animation-delay:0.7s]" />
+                <span className="absolute h-10 w-10 animate-radar rounded-full bg-accent-soft" />
+                <span className="absolute h-10 w-10 animate-radar rounded-full bg-accent-soft [animation-delay:0.7s]" />
                 <span className="relative grid h-11 w-11 place-items-center rounded-full bg-accent text-accent-ink"><Icon name="car" size={22} /></span>
               </span>
             )}
             <div className="min-w-0">
               <h1 className={`text-[1.7rem] font-bold leading-tight tracking-tight ${ended ? "text-navy" : "text-white"}`}>{HEADLINE[b.status] ?? STATUS_LABEL[b.status]}</h1>
               {etaLine && (
-                <p className="mt-1 text-white/85" data-testid="eta"><span className="num text-2xl font-bold text-accent">{etaLine.big}</span> <span className="text-sm">{etaLine.small}</span></p>
+                <p className="mt-1 text-white/85" data-testid="eta"><span className="num text-2xl font-bold text-accent-soft">{etaLine.big}</span> <span className="text-sm">{etaLine.small}</span></p>
               )}
             </div>
           </div>
@@ -124,7 +124,7 @@ export function BookingLive({ id, initial, canCancelRoles, backHref }: { id: str
             <ol className="mt-5 flex gap-1.5" aria-label="Trip progress">
               {["Confirmed", "On the way", "Arrived", "On board", "Done"].map((name, i) => (
                 <li key={name} className="flex-1">
-                  <span className={`block h-1.5 rounded-full transition-colors duration-500 ${i <= stepIdx ? "bg-accent" : "bg-white/20"}`} />
+                  <span className={`block h-1.5 rounded-full transition-colors duration-500 ${i <= stepIdx ? "bg-accent-soft" : "bg-white/20"}`} />
                   <span className={`mt-1.5 block text-[10px] font-semibold ${i === stepIdx ? "text-white" : "text-white/45"}`}>{name}</span>
                 </li>
               ))}
