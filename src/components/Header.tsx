@@ -3,6 +3,7 @@ import { getSession } from "@/lib/auth";
 import { getBranding } from "@/lib/services/core";
 import { signOutAction } from "@/app/actions";
 import { TabBar, type Tab } from "./TabBar";
+import { LogoMark } from "./LogoMark";
 
 export async function Header({ area }: { area?: "customer" | "driver" | "business" | "admin" }) {
   const [s, b] = [await getSession(), await getBranding()];
@@ -22,10 +23,10 @@ export async function Header({ area }: { area?: "customer" | "driver" | "busines
       <header className="sticky top-0 z-30 bg-navy text-white">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
           <Link href="/" className="flex items-center gap-2.5">
-            <svg viewBox="0 0 100 100" className="h-8 w-8" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#fff" /><path d="M28 36 50 77 72 36" fill="none" stroke="var(--navy)" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" /><circle cx="50" cy="33" r="8.5" fill="var(--accent)" /></svg>
+            <LogoMark />
             <span className="leading-none">
-              <span className="block text-[15px] font-bold tracking-tight">{name}</span>
-              <span className="mt-0.5 block text-[10px] uppercase tracking-[0.18em] text-white/55">{b?.community_name ?? "Royal Wharf"}</span>
+              <span className="font-display block text-[17px] uppercase tracking-[0.22em]">{name}</span>
+              <span className="mt-0.5 block text-[10px] uppercase tracking-[0.2em] text-accent">{b?.community_name ?? "Royal Wharf"}</span>
             </span>
           </Link>
           <nav className="ml-auto flex items-center gap-1 text-sm" aria-label={area ?? "main"}>

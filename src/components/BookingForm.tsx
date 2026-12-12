@@ -234,8 +234,8 @@ export function BookingForm({ signedIn, mode, driverName, community, priceBeat, 
             <div className="flex items-start gap-3">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-accent/20 text-navy"><Icon name="bolt" size={20} /></span>
               <div className="min-w-0 flex-1">
-                <h2 className="text-[15px] font-bold text-navy">Got a price from another app?</h2>
-                <p className="text-sm text-muted">Show us. We will try to beat it by {priceBeat.pct}%.</p>
+                <h2 className="text-[15px] font-bold text-navy">Seen a lower price?</h2>
+                <p className="text-sm text-muted">Show us. If we can, we will beat it by {priceBeat.pct}%.</p>
               </div>
             </div>
             {!signedIn ? (

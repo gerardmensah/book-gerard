@@ -7,7 +7,7 @@ import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-
 export function PayStep({ publishableKey, clientSecret, returnUrl, onDone, holdLabel }: { publishableKey: string; clientSecret: string; returnUrl: string; onDone: () => void; holdLabel: string }) {
   const stripe = useMemo(() => loadStripe(publishableKey), [publishableKey]);
   return (
-    <Elements stripe={stripe} options={{ clientSecret, appearance: { theme: "stripe", variables: { colorPrimary: "#0b1a33", borderRadius: "12px" } } }}>
+    <Elements stripe={stripe} options={{ clientSecret, appearance: { theme: "stripe", variables: { colorPrimary: "#141312", borderRadius: "12px" } } }}>
       <Inner returnUrl={returnUrl} onDone={onDone} holdLabel={holdLabel} />
     </Elements>
   );
