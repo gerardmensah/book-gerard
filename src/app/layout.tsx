@@ -5,6 +5,7 @@ import localFont from "next/font/local";
 import { themeCssVars } from "@/theme";
 import { getBranding } from "@/lib/services/core";
 import { env } from "@/lib/env";
+import { DemoBanner } from "@/components/DemoBanner";
 import { CookieConsent } from "@/components/CookieConsent";
 import { ServiceWorker } from "@/components/ServiceWorker";
 
@@ -35,11 +36,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <style dangerouslySetInnerHTML={{ __html: themeCssVars(b?.accent_color) }} />
       </head>
       <body className="min-h-full font-sans">
-        {!env.liveBookings && (
-          <div role="status" data-testid="demo-banner" className="bg-accent px-3 py-1 text-center text-[12px] font-semibold leading-snug text-accent-ink">
-            Demo – not taking bookings yet. No real rides, no card is charged.
-          </div>
-        )}
+        {!env.liveBookings && <DemoBanner />}
         {children}
         <CookieConsent />
         <ServiceWorker />
